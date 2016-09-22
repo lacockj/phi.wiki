@@ -35,7 +35,7 @@ require( '/lib/Phi/Phi.php' );
 $phi = new \Phi('../etc/phi.ini');
 ```
 
-Pxample Phi initialization file:
+Example Phi initialization file:
 ```php
 AUTOLOAD_DIR = /my-php-classes
 ROUTES_INI = /../etc/routes.ini
