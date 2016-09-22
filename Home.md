@@ -96,7 +96,7 @@ Because the class is named `\Fruit\Apple`, the autoloader will look for a class 
 
 The path and name of the routes initialization file, reletive to the public HTML document root.
 
-What to put in the routes file will be covered a little further down.
+What to put in the routes file will be covered in the section on [Routing](#routing).
 
 #### SESSION_LIFE
 
@@ -114,14 +114,14 @@ Since you're still reading this, I assume you're using PHP, most likely running 
 
 For this example, let's say we want to route all API requests through a single PHP script, but leave the rest of the website alone.
 
-1. Create a `.htaccess` file in your `public_html` directory.
+1. Create a `.htaccess` file in your `public_html` directory.<sup>3</sup>
   * Configure your `.htaccess` to trap incoming requests that match the desired URL pattern(s).
 2. Create your primary PHP script, the one that incomming HTTP requests will be sent to.
   * Let's call it `api.php`
   * Follow the [Installation](#installation) and [Configuration](#configuration) notes above.
 3. Update the Phi `.ini` file to load the appropriate routes `.ini` file.
   * For this example, I'm going to name the routes file `api-routes.ini`.
-3. Create the route definitions `.ini` file.
+4. Create the route definitions `.ini` file.<sup>4</sup>
   * Each line has two parts, the URL pattern on the left, and a "handler" function or static class method on the right.
   * If a URL path segment starts with an `@`, it is considered a parameter and will be saved into an associative array to be passed to the handler as the first argument.
   * In the case of HTTP POST requests, the POST fields will be passed to the handler as the second argument.
@@ -139,7 +139,7 @@ public_html/
   api.php
 ```
 
-**.htaccess**
+**.htaccess**<sup>3</sup>
 ```
 # Use mod_rewrite
 RewriteEngine on
@@ -160,7 +160,7 @@ $phi = new \Phi('../etc/phi.ini');
 ROUTES_INI = /../etc/api-routes.ini
 ```
 
-**api-routes.ini**
+**api-routes.ini**<sup>4</sup>
 ```
 /api/users = Users::getUserList
 /api/users[POST] = Users::createUser
@@ -174,17 +174,16 @@ ROUTES_INI = /../etc/api-routes.ini
 /api/users/@uid/records/@rid[DELETE] = Records::deleteRecord
 ```
 
+---
+
 ## Notes and References
 
 Phi endeavors to be the perfect balance between the speed of using core PHP functions, and the convenience of using class methods that already include common best-practices techniques.
 
 1. Phi's `.ini` files are designed to be compatible with the [PHP parse_ini_file] function. (PHP 4, PHP 5, PHP 7)
 2. Class autoloading is accomplished with the [PHP spl_autoload_register] function. (PHP 5 >= 5.1.2, PHP 7)
-
-
-
-The `.htaccess` files can do much more than what we're using it for, check out an [htaccess guide].
-For some guidance on writing good APIs, follow these [REST API Quick Tips].
+3. The `.htaccess` files can do much more than what we're using it for, read more in an [htaccess guide].
+4. For some guidance on writing good APIs, follow these [REST API Quick Tips].
 
 ---
 
