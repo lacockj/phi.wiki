@@ -14,6 +14,9 @@ __construct ([ string $configFile = null ])
 _Example Usage_
 ```php
 $phi = new \Phi( "../etc/phi.ini" );
+```
+
+---
 
 ### __get
 
@@ -24,12 +27,14 @@ _Signature_
 mixed __get ( string $name )
 ```
 
-_Example Usage_
+_Example Usages_
 ```php
 $request = $phi->request;
 $response = $phi->response;
 if ( $phi->request->isXHR() ) ...
 ```
+
+---
 
 ### congifure
 
@@ -46,6 +51,8 @@ $phi = new \Phi();
 ...
 $phi->configure( "../etc/phi.ini" );
 ```
+
+---
 
 ### addAutoloadDir
 
