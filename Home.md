@@ -1,12 +1,14 @@
 # &phi;
 Welcome to the Phi wiki!
 
-Phi endeavors to be the perfect balance between the speed of using core PHP functions, and the convenience of using class methods that already include common best-practices techniques.
 
 **On this page**
 * [Installation](#installation)
 * [Configuration](#configuration)
 * [Routing](#routing)
+* [Notes and References](#notes-and-references)
+
+---
 
 ## Installation
 
@@ -22,29 +24,36 @@ require( '/lib/Phi/Phi.php' );
 
 ## Configuration
 
-1. Create an initialization file.
+1. Create an initialization file.<sup>1</sup>
   * You can put this file anywhere, but I recommend keeping all your `.ini` files outside the public_html folder, hidden from prying eyes.
   * I saved mine as `phi.ini` in the `etc` folder.
 2. Load the `.ini` file in your PHP script after including the Phi library.
+
+Example of loading and configuring Phi:
 ```php
 require( '/lib/Phi/Phi.php' );
 $phi = new \Phi('../etc/phi.ini');
 ```
 
-Here's an example Phi initialization file.
+Pxample Phi initialization file:
 ```php
 AUTOLOAD_DIR = /my-php-classes
 ROUTES_INI = /../etc/routes.ini
 SESSION_LIFE = 28800
 ```
 
-Phi currently only has three configurable options:
+Phi currently only has three configurable options: `AUTOLOAD_DIR`, `ROUTES_INI`, and `SESSION_LIFE`. Any other options set in the Phi `.ini` file will be silently ignored.
 
 #### AUTOLOAD_DIR
 
-The directory in which to look for not-yet-loaded classes.
+The directory in which to look for not-yet-loaded classes.<sup>2</sup>
 
-Phi will "lazy-load" classes, meaning it doesn't load all possibly needed classes every time someone makes an HTTP request. It only loads those classes that are actually used, right before they are called for the first time.
+Phi will "lazy-load" classes, meaning you don't need to `include` or `require` all potentially needed classes every time someone makes an HTTP request. It only loads those classes that are actually used, right before they are called for the first time.
+
+Specify a single class directory like so:
+```php
+AUTOLOAD_DIR = /lib/primary-classes
+```
 
 Have classes in more than one directory? No problem! Load an array of directories.
 ```php
@@ -52,6 +61,36 @@ AUTOLOAD_DIR[] = /lib/primary-classes
 AUTOLOAD_DIR[] = /php/classes/auxiliary-classes
 AUTOLOAD_DIR[] = /../etc/rarely-used-classes
 ```
+
+Save the files for classes that don't have a namespace in autoload directory. Name subdirectories after namespaces, and save classes within a namespace in that namespace directory.
+
+For example, let's say we have four classes in four files, and our `AUTOLOAD_DIR = /lib/classes`
+
+Class Definitions:
+```
+<?php class Alpha { ...
+<?php class Beta { ...
+<?php namespace Fruit; class Apple { ...
+<?php namespace Fruit; class Orange { ...
+```
+
+Directory Structure:
+```
+lib/
+  classes/
+    Alpha.php
+    Beta.php
+    Fruit/
+      Apple.php
+      Orange.php
+```
+
+Without needing to `include` any files, create a new instance of one of these classes like so:
+```php
+$apple = new \Fruit\Apple( $color );
+```
+
+Because the class is named `\Fruit\Apple`, the autoloader will look for a class definition file named `Apple.php` in the `Fruit` directory of the `AUTOLOAD_DIR`.
 
 #### ROUTES_INI
 
@@ -64,11 +103,6 @@ What to put in the routes file will be covered a little further down.
 How long to keep a visitor's session data, in seconds.
 
 Note: This is _not_ a good way to track how long someone can remain logged in because every time they make a request the timer is reset.
-
-**Would you like to know more?**
-Phi takes advantage of PHP's core functions as much as possible to keep your scripts fast and efficient.
-Phi's `.ini` files are read by PHP's [parse_ini_file][PHP parse_ini_file] function.
-Class autoloading is configured with PHP's [spl_autoload_register][PHP spl_autoload_register] function.
 
 ---
 
@@ -140,7 +174,15 @@ ROUTES_INI = /../etc/api-routes.ini
 /api/users/@uid/records/@rid[DELETE] = Records::deleteRecord
 ```
 
-**Would you like to know more?**
+## Notes and References
+
+Phi endeavors to be the perfect balance between the speed of using core PHP functions, and the convenience of using class methods that already include common best-practices techniques.
+
+1. Phi's `.ini` files are designed to be compatible with the [PHP parse_ini_file] function. (PHP 4, PHP 5, PHP 7)
+2. Class autoloading is accomplished with the [PHP spl_autoload_register] function. (PHP 5 >= 5.1.2, PHP 7)
+
+
+
 The `.htaccess` files can do much more than what we're using it for, check out an [htaccess guide].
 For some guidance on writing good APIs, follow these [REST API Quick Tips].
 
