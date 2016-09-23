@@ -123,11 +123,23 @@ For this example, let's say we want to route all API requests through a single P
   * For this example, I'm going to name the routes file `api-routes.ini`.
 4. Create the route definitions `.ini` file.<sup>4</sup>
   * Each line has two parts, the URL pattern on the left, and a "handler" function or static class method on the right.
-  * If a URL path segment starts with an `@`, it is considered a parameter and will be saved into an associative array to be passed to the handler as the first argument.
-  * In the case of HTTP POST requests, the POST fields will be passed to the handler as the second argument.
-  * By default, Phi thinks the route pattern is for an HTTP GET request.
-  * To specify a different HTTP method, add it in square brackets `[ ]` after the URL pattern.
-  * If a route is meant to handle all HTTP methods, add `[*]` to the end of the URL pattern.
+
+_The URI Pattern_
+* A URI path is divided into nodes by slashes `/`.
+* Named URI nodes start with letters and numbers.
+* Resource identifiers within the URI pattern start with an `@` followed by the name of the URI parameter in which to save it.
+* By default, Phi thinks the route pattern is an HTTP GET request.
+* To specify a different HTTP method, add it in square brackets `[ ]` after the URL pattern.
+* If a route handler is meant to allow all HTTP methods, add `[*]` to the end of the URL pattern.
+
+_The Handler_
+* Must be a defined function, or static class function.
+* Will be passed the array of named URI parameters as the first argument.
+* The request entity, if there is one, will be passed as the second argument. The request entity's content depends on the type of request.
+  * `Content-Type: "application/json"`: The JSON content decoded into a PHP associative array.
+  * `GET`: The URI query parameters; the contents of `$_GET`
+  * `POST`: The posted fields and values; the contents of `$_POST`
+  * Default: The contents of `$_REQUEST`
 
 **Example File Structure**
 ```
@@ -172,6 +184,32 @@ ROUTES_INI = /../etc/api-routes.ini
 /api/users/@uid/records/@rid = Records::getRecordById
 /api/users/@uid/records/@rid[POST] = Records::updateRecord
 /api/users/@uid/records/@rid[DELETE] = Records::deleteRecord
+```
+
+_Example Walkthrough_
+
+Request:
+```
+POST /api/users/123/records
+formFieldOne=1
+formFieldTwo=2
+anArray[]=a
+anArray[]=b
+anArray[]=c
+```
+
+Get forwarded to the `Records::createRecord` static class method.
+First argument is the URI parameters:
+```php
+array( "uid" => "123" )
+```
+Second argument is the POST data:
+```php
+array(
+  "formFieldOne" => 1,
+  "formFieldTwo" => 2,
+  "anArray" => array( "a", "b", "c" )
+)
 ```
 
 ---

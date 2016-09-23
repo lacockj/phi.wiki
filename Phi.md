@@ -2,7 +2,7 @@
 
 ## Methods
 
-### __construct
+### Phi::__construct
 
 Create a new instance of Phi, optionally passing the path to a Phi configuration file. Like all file path names in Phi, the path is relative to the `$_SERVER('DOCUMENT_ROOT']`.
 
@@ -18,7 +18,7 @@ $phi = new \Phi( "../etc/phi.ini" );
 
 ---
 
-### __get
+### Phi::__get
 
 Access Phi subclasses as object properties. All subclasses in the Phi namespace are "magically" intantiated when they are accessed as a Phi class property.
 
@@ -36,7 +36,7 @@ if ( $phi->request->isXHR() ) ...
 
 ---
 
-### congifure
+### Phi::congifure
 
 Configuration is normally done when Phi is instantiated, but can be done later with a separate call to `configure`.
 
@@ -54,7 +54,7 @@ $phi->configure( "../etc/phi.ini" );
 
 ---
 
-### addAutoloadDir
+### Phi::addAutoloadDir
 
 Add another directory in which to look for classes. For autoloading to work properly, PHP class files must have the same name as their classes. Classes in a namespace must all be in a subfolder named after the namespace. Learn more in the PHP Manual on [spl_autoload_register][PHP Manual spl_autoload_register].
 
@@ -67,5 +67,61 @@ _Example Usage_
 ```php
 $phi->addAutoloadDir( "/lib/php/classes" );
 ```
+
+---
+
+### Phi::loadRoutes
+
+This method is a shortcut for the `Phi\Request::loadRoutes` method. It also creates a new instance of `Phi\Routes` in the current `Phi` object if one doesn't already exist.
+
+If the `$routsIniFile` parameter is not provided, Phi will use the current Phi::ROUTES_INI setting by default.
+
+_Signature_
+```php
+Phi\Request loadRoutes ([ string $routesIniFile = null ])
+```
+
+_Example Usage_
+```php
+$phiRequestObjectRef = $phi->loadRoutes( "../etc/routes.ini" );
+```
+
+---
+
+### Phi::run
+
+This method is a shortcut for the `Phi\Request::run` method. It also creates a new instance of `Phi\Routes` in the current `Phi` object if one doesn't already exist, and attempts to load routes from the Phi::ROUTES_INI setting.
+
+Attempting to execute `Phi::run` before any routes have been loaded will result in an error.
+
+`Phi::run` will attempt to follow the request URI to one of the defined route endpoints, saving URI parameters along the way. Phi then calls that endpoint's handler, passing an array of URI parameters as the first argument, and the request input entity as the second argument if one exists.
+
+`Phi::run` can also be used in testing by passing optional "mock" URI, method, and request input entity parameters. If a mock URI is provided without specifying a method, `GET` is assumed.
+
+_Signature_
+```php
+bool run ([ string $uri = null[, string $method = null[, mixed $input = null ] ] ]) {
+```
+
+_Example Usages_
+```php
+# Typical usage.
+$phi->run();
+
+# Check if route was found and executed.
+if ( $phi->run() ) {
+  echo "Executed request for ", $phi->request->uri(), PHP_EOL;
+} else {
+  echo "No route found for ", $phi->request->uri(), PHP_EOL;
+}
+
+# Mock a request for testing.
+$phi->run( "/test" );
+$phi->run( "/test", "POST", array( "example" => 1234 ) );
+$phi->run( "/test/1234", "DELETE" );
+
+```
+
+---
 
 [PHP Manual spl_autoload_register]: https://secure.php.net/manual/en/function.spl-autoload-register.php
