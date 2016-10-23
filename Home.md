@@ -12,7 +12,7 @@ Welcome to the Phi wiki!
 
 ## Installation
 
-1. Download Phi.
+1. [Download Phi](https://github.com/lacockj/phi/archive/master.zip).
 2. Place the `Phi` folder somewhere accessible to your web server.
   * For example, in the `public_html/lib` folder.
 3. Include Phi in your PHP script.
