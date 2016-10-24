@@ -8,7 +8,7 @@ Create a new instance of Phi, optionally passing the path to a Phi configuration
 
 _Signature_
 ```php
-__construct ([ string $configFile = null ])
+__construct ([ string $configFile ])
 ```
 
 _Example Usage_
@@ -42,7 +42,7 @@ Configuration is normally done when Phi is instantiated, but can be done later w
 
 _Signature_
 ```php
-null configure ([ string $configFile = null ])
+null configure ([ string $configFile ])
 ```
 
 _Example Usage_
@@ -78,7 +78,7 @@ If the `$routsIniFile` parameter is not provided, Phi will use the current Phi::
 
 _Signature_
 ```php
-Phi\Request loadRoutes ([ string $routesIniFile = null ])
+Phi\Request loadRoutes ([ string $routesIniFile ])
 ```
 
 _Example Usage_
@@ -100,7 +100,7 @@ Attempting to execute `Phi::run` before any routes have been loaded will result 
 
 _Signature_
 ```php
-bool run ([ string $uri = null[, string $method = null[, mixed $input = null ] ] ]) {
+bool run ([ string $uri [, string $method [, mixed $input ]]]) {
 ```
 
 _Example Usages_
