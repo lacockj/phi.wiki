@@ -1,5 +1,23 @@
 # Phi.php
 
+**On this page**
+* [Properties](#properties)
+* [Methods](#methods)
+  * [__construct](#phi__construct)
+  * [__get](#phi__get)
+  * [Configure](#phiconfigure)
+  * [addAutoloadDir](#phiaddautoloaddir)
+  * [loadRoutes](#philoadroutes)
+  * [run](#phirun)
+
+## Properties
+
+These properties are typically set from the configuration file, but can set directly if that is your preference.
+
+number $SESSION_LIFE -- Duration a user session will persist (in seconds)
+
+string $ROUTES_INI   -- Path/name of routes initialization files (relative to the document root)
+
 ## Methods
 
 ### Phi::__construct
@@ -36,7 +54,7 @@ if ( $phi->request->isXHR() ) ...
 
 ---
 
-### Phi::congifure
+### Phi::configure
 
 Configuration is normally done when Phi is instantiated, but can be done later with a separate call to `configure`.
 
@@ -56,7 +74,7 @@ $phi->configure( "../etc/phi.ini" );
 
 ### Phi::addAutoloadDir
 
-Add another directory in which to look for classes. For autoloading to work properly, PHP class files must have the same name as their classes. Classes in a namespace must all be in a subfolder named after the namespace. Learn more in the PHP Manual on [spl_autoload_register][PHP Manual spl_autoload_register].
+Add another directory in which to look for classes. For autoloading to work properly, PHP class files must have the same name as their classes. Classes in a namespace must all be in a subfolder named after the namespace. Learn more in the [PHP spl_autoload_register] manual.<sup>1</sup>
 
 _Signature_
 ```php
@@ -124,4 +142,10 @@ $phi->run( "/test/1234", "DELETE" );
 
 ---
 
-[PHP Manual spl_autoload_register]: https://secure.php.net/manual/en/function.spl-autoload-register.php
+## Notes and References
+
+1. Class autoloading is accomplished with the [PHP spl_autoload_register] function. (PHP 5 >= 5.1.2, PHP 7)
+
+---
+
+[PHP spl_autoload_register]: https://secure.php.net/manual/en/function.spl-autoload-register.php
