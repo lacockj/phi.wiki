@@ -5,10 +5,15 @@
 * [Methods](#methods)
   * [__construct](#phi__construct)
   * [__get](#phi__get)
-  * [Configure](#phiconfigure)
+  * [configure](#phiconfigure)
   * [addAutoloadDir](#phiaddautoloaddir)
   * [loadRoutes](#philoadroutes)
   * [run](#phirun)
+  * [lastError](#philasterror)
+  * [pathTo](#phipathto)
+  * [log](#philog)
+  * [log_json](#philog_json)
+* [Notes and References](#notes-and-references)
 
 ## Properties
 
@@ -118,7 +123,7 @@ Attempting to execute `Phi::run` before any routes have been loaded will result 
 
 _Signature_
 ```php
-bool run ([ string $uri [, string $method [, mixed $input ]]]) {
+bool run ([ string $uri [, string $method [, mixed $input ]]])
 ```
 
 _Example Usages_
@@ -137,7 +142,60 @@ if ( $phi->run() ) {
 $phi->run( "/test" );
 $phi->run( "/test", "POST", array( "example" => 1234 ) );
 $phi->run( "/test/1234", "DELETE" );
+```
 
+---
+
+### Phi::pathTo
+
+Converts a relative path to the absolute path to a file, regardless of where the PHP script is that is asking for the file.
+
+_Signature_
+```php
+bool pathTo ( string $relativeFileName )
+```
+
+_Example Usage_
+```php
+$relativePathFilename = "../etc/alt-db.ini";
+$absolutePathFilename = $phi->pathTo( $relativePathFilename );
+# "/home/myusername/etc/alt-db.ini"
+```
+
+---
+
+### Phi::log
+
+Logs a line of text to the debug log.
+
+_Signature_
+```php
+null log ( string $text )
+```
+
+_Example Usage_
+```php
+$phi->log( "At step B the value is $value" );
+```
+
+---
+
+### Phi::log_json
+
+Logs a JSON-encodable object to the debug log.
+
+_Signature_
+```php
+null log_json ( mixed $thing )
+```
+
+_Example Usage_
+```php
+$foo = array(
+  "alpha" => 123,
+  "beta"  => "abc"
+);
+$phi->log_json( $foo );
 ```
 
 ---
