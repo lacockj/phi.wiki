@@ -37,14 +37,29 @@ $phi = new \Phi('../etc/phi.ini');
 
 Example Phi initialization file:
 ```php
-AUTOLOAD_DIR = /my-php-classes
-ROUTES_INI = /../etc/routes.ini
+AUTOLOAD_DIR = /php-classes
+ROUTES_INI = /../etc/phi-routes.ini
 SESSION_LIFE = 28800
+
+[DB_CONFIG]
+HOST = localhost
+USER = demo_user
+PASS = demo_pass
+NAME = demo_db
+
+[AUTH_CONFIG]
+DB[HOST] = localhost
+DB[USER] = auth_user
+DB[PASS] = auth_pass
+DB[NAME] = auth_db
+TABLE[NAME] = users
+TABLE[USER] = id
+TABLE[PASS] = pass
 ```
 
-Phi currently only has three configurable options: `AUTOLOAD_DIR`, `ROUTES_INI`, and `SESSION_LIFE`. Any other options set in the Phi `.ini` file will be silently ignored.
+Phi currently has five configurable options: `AUTOLOAD_DIR`, `ROUTES_INI`, `SESSION_LIFE`, `DB_CONFIG`, and `AUTH_CONFIG`. Any other options set in the Phi `.ini` file will be silently ignored.
 
-#### AUTOLOAD_DIR
+### AUTOLOAD_DIR
 
 The directory in which to look for not-yet-loaded classes.<sup>2</sup>
 
@@ -92,17 +107,28 @@ $apple = new \Fruit\Apple( $color );
 
 Because the class is named `\Fruit\Apple`, the autoloader will look for a class definition file named `Apple.php` in the `Fruit` directory of the `AUTOLOAD_DIR`.
 
-#### ROUTES_INI
+### ROUTES_INI
 
 The path and name of the routes initialization file, reletive to the public HTML document root.
 
 What to put in the routes file will be covered in the section on [Routing](#routing).
 
-#### SESSION_LIFE
+### SESSION_LIFE
 
 How long to keep a visitor's session data, in seconds.
 
 Note: This is _not_ a good way to track how long someone can remain logged in because every time they make a request the timer is reset.
+
+### DB_CONFIG
+
+This optional configuration section sets the login credentials for the primary database to be used in your Phi-powered methods. If you don't need a database, leave this section out. If you need more than one database, you can initialize additional databases manually.
+
+While I recommend keeping all `.ini` files outside the `public_html` folder, this is _critically_ important when you include database credentials. Allowing public access to the `.ini` file is tantamount to allowing public access to your entire database.
+
+
+### AUTH_CONFIG
+
+This optional configuration section identifies the table, and username and hashed-password fields in that table for use in HTTP authentication. Also, should you keep your authentication table in its own database, you can identify the database login credentials, too.
 
 ---
 
