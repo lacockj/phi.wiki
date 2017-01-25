@@ -76,12 +76,11 @@ AUTOLOAD_DIR[] = /lib/primary-classes
 AUTOLOAD_DIR[] = /php/classes/auxiliary-classes
 AUTOLOAD_DIR[] = /../etc/rarely-used-classes
 ```
-
-Save the files for classes that don't have a namespace in autoload directory. Name subdirectories after namespaces, and save classes within a namespace in that namespace directory.
+Place the files for classes that don't have a namespace directly in one of the "autoload" directories. For classes that are under a namespace, name subdirectories after namespaces, and save classes within a namespace in that namespace directory.
 
 For example, let's say we have four classes in four files, and our `AUTOLOAD_DIR = /lib/classes`
 
-Class Definitions:
+First Lines of the Class Definitions:
 ```
 <?php class Alpha { ...
 <?php class Beta { ...
@@ -105,11 +104,14 @@ Without needing to `include` any files, create a new instance of one of these cl
 $apple = new \Fruit\Apple( $color );
 ```
 
-Because the class is named `\Fruit\Apple`, the autoloader will look for a class definition file named `Apple.php` in the `Fruit` directory of the `AUTOLOAD_DIR`.
+Because the class is named `\Fruit\Apple`, the autoloader will look in the `/lib/classes/Fruit` directory for a file named `Apple.php`.
 
 ### ROUTES_INI
 
-The path and name of the routes initialization file, reletive to the public HTML document root.
+Set this option to identify the path and name of the routes initialization file, relative to the public HTML document root. For example, if you keep your `routes.ini` file in the `etc` folder outside of `public_html`, your setting would look like...
+```
+ROUTES_INI = /../etc/routes.ini
+```
 
 What to put in the routes file will be covered in the section on [Routing](#routing).
 
@@ -148,7 +150,7 @@ For this example, let's say we want to route all API requests through a single P
 3. Update the Phi `.ini` file to load the appropriate routes `.ini` file.
   * For this example, I'm going to name the routes file `api-routes.ini`.
 4. Create the route definitions `.ini` file.<sup>4</sup>
-  * Each line has two parts, the URL pattern on the left, and a "handler" function or static class method on the right.
+  * Each line has two parts, the URL pattern on the left, and a "handler" function or class method on the right.
 
 _The URI Pattern_
 * A URI path is divided into nodes by slashes `/`.
@@ -159,10 +161,25 @@ _The URI Pattern_
 * If a route handler is meant to allow all HTTP methods, add `[*]` to the end of the URL pattern.
 
 _The Handler_
-* Must be a defined function, or static class function.
-* Will be passed the array of named URI parameters as the first argument.
-* The request entity, if there is one, will be passed as the second argument. The request entity's content depends on the type of request.
-  * `Content-Type: "application/json"`: The JSON content decoded into a PHP associative array.
+* Must be a defined function or class method
+  * Functions look like `getFruitList`
+  * Static class methods look like `Fruit::getList`
+  * Classes that need a new instance first look like `Fruit->getList`
+* Functions and static class methods are called with three parameters:
+  * The currently running instance of Phi
+  * An associative array of URI parameters
+  * An associative array of input fields
+  * Example Function: `getListOfFruit( $phiObject, $uriParameters, $data );`
+  * Example Static Class Method: `Fruit::getList( $phiObject, $uriParameters, $queryOrPostFields );`
+* Class instance methods take two steps
+  * First, the class is instantiated, with the currently running Phi as a parameter
+    * $fruitObject = new Fruit( $phiObject );
+  * Then the class instance method is called with two parameters:
+    * An associative array of URI parameters
+    * An associative array of input fields
+    * Example: `$fruitObject->getList( $uriParameters, $data );`
+* Note: The request entity's "data" content depends on the type of request.
+  * `Content-Type: "application/json"`: The JSON content decoded into a PHP associative array
   * `GET`: The URI query parameters; the contents of `$_GET`
   * `POST`: The posted fields and values; the contents of `$_POST`
   * Default: The contents of `$_REQUEST`
@@ -175,6 +192,13 @@ etc/
 public_html/
   .htaccess
   api.php
+  lib/
+    classes/
+      Fruit.php
+      Test.php
+    Phi/
+      Phi.php
+      ...
 ```
 
 **.htaccess**<sup>3</sup>
@@ -195,47 +219,71 @@ $phi = new \Phi('../etc/phi.ini');
 
 **phi.ini**
 ```
+AUTOLOAD_DIR = /lib/classes
 ROUTES_INI = /../etc/api-routes.ini
 ```
 
 **api-routes.ini**<sup>4</sup>
 ```
-/api/users = Users::getUserList
-/api/users[POST] = Users::createUser
-/api/users/@uid = Users::getUserById
-/api/users/@uid[POST] = Users::updateUser
-/api/users/@uid[DELETE] = Users::deleteUser
-/api/users/@uid/records = Records::getRecordsList
-/api/users/@uid/records[POST] = Records::createRecord
-/api/users/@uid/records/@rid = Records::getRecordById
-/api/users/@uid/records/@rid[POST] = Records::updateRecord
-/api/users/@uid/records/@rid[DELETE] = Records::deleteRecord
+/api/tests/connection = Test::getConnectionStatus
+/api/fruit = Fruit->getList
+/api/fruit[POST] = Fruit->addNew
+/api/fruit/@id = Fruit->getOne
+/api/fruit/@id[POST] = Fruit->updateOne
+/api/fruit/@uid[DELETE] = Users->deleteOne
 ```
 
 _Example Walkthrough_
 
 Request:
 ```
-POST /api/users/123/records
-formFieldOne=1
-formFieldTwo=2
-anArray[]=a
-anArray[]=b
-anArray[]=c
+POST /api/fruit/apple
+tasty=true
+colors[]=red
+colors[]=green
+colors[]=yellow
 ```
 
-Get forwarded to the `Records::createRecord` static class method.
-First argument is the URI parameters:
+Phi reads the routes and determines this request should be sent to the `Fruit->addNew` class method.
+A new instance of `Fruit` is created:
 ```php
-array( "uid" => "123" )
+$fruit = new \Fruit( $phi );
 ```
-Second argument is the POST data:
+The URI parameters will be:
 ```php
-array(
-  "formFieldOne" => 1,
-  "formFieldTwo" => 2,
-  "anArray" => array( "a", "b", "c" )
-)
+$uriParams = array( "id" => "apple" );
+```
+The POST data will be:
+```php
+$data = array(
+  "tasty" => "true",
+  "colors" => array( "red", "green", "yellow" )
+);
+```
+The class method will be called:
+```php
+$fruit->update( $uriParams, $data );
+```
+
+Here's how you might define your `Fruit` class to work with Phi:
+```php
+<?php class Fruit {
+
+  protected $phi;
+
+  public function __construct ( \Phi $phi )
+  {
+    $this->phi = $phi;
+  }
+
+  public function update ( $params, $input )
+  {
+    $typeOfFruit = $params['id'];
+    if ( array_key_exists( "tasty", $input ) )
+    ...
+  }
+
+  ...
 ```
 
 ---
