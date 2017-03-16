@@ -30,11 +30,17 @@ string $ROUTES_INI   -- Path/name of routes initialization files (relative to th
 Create a new instance of Phi, optionally passing the path to a Phi configuration file. Like all file path names in Phi, the path is relative to the `$_SERVER('DOCUMENT_ROOT']`.
 
 _Signature_
+
 ```php
 __construct ([ string $configFile ])
 ```
 
+_Returns_
+
+The newly-constructed Phi instance.
+
 _Example Usage_
+
 ```php
 $phi = new \Phi( "../etc/phi.ini" );
 ```
@@ -46,11 +52,23 @@ $phi = new \Phi( "../etc/phi.ini" );
 Access Phi subclasses as object properties. All subclasses in the Phi namespace are "magically" intantiated when they are accessed as a Phi class property.
 
 _Signature_
+
 ```php
 mixed __get ( string $name )
 ```
 
+_Parameter_
+
+`$name`
+
+The name of the property to get.
+
+_Returns_
+
+The property value or object reference, or NULL if the property is not found.
+
 _Example Usages_
+
 ```php
 $request = $phi->request;
 $response = $phi->response;
@@ -64,11 +82,19 @@ if ( $phi->request->isXHR() ) ...
 Configuration is normally done when Phi is instantiated, but can be done later with a separate call to `configure`.
 
 _Signature_
+
 ```php
 null configure ([ string $configFile ])
 ```
 
+_Parameter_
+
+`$configFile`
+
+The filename of the Phi configuration file to load, relative to the document root.
+
 _Example Usage_
+
 ```php
 $phi = new \Phi();
 ...
@@ -82,13 +108,26 @@ $phi->configure( "../etc/phi.ini" );
 Add another directory in which to look for classes. For autoloading to work properly, PHP class files must have the same name as their classes. Classes in a namespace must all be in a subfolder named after the namespace. Learn more in the [PHP spl_autoload_register] manual.<sup>1</sup>
 
 _Signature_
+
 ```php
 null addAutoloadDir ( string $dirname[, bool $toFront = false ])
 ```
 
-_Example Usage_
+_Parameters_
+
+`$dirname`
+
+Directory name to add to the list the autoloader looks in for not-yet-loaded classes.
+
+`$toFront`
+
+Whether or not to add the new directory to the front of the list to be checked first. By default, new directories are added to the end of the list as the last place to look for class files.
+
+_Example Usages_
+
 ```php
 $phi->addAutoloadDir( "/lib/php/classes" );
+$phi->addAutoloadDir( "/most/common/classes", true );
 ```
 
 ---
@@ -97,16 +136,28 @@ $phi->addAutoloadDir( "/lib/php/classes" );
 
 This method is a shortcut for the `Phi\Request::loadRoutes` method. It also creates a new instance of `Phi\Routes` in the current `Phi` object if one doesn't already exist.
 
-If the `$routsIniFile` parameter is not provided, Phi will use the current Phi::ROUTES_INI setting by default.
-
 _Signature_
+
 ```php
 Phi\Request loadRoutes ([ string $routesIniFile ])
 ```
 
-_Example Usage_
+_Parameter_
+
+`$routesIniFile`
+
+Filename of the routes definition file to load, relative to the document root. If the `$routsIniFile` parameter is not provided, Phi will attempt to use the current Phi::ROUTES_INI setting defined in the Phi configuration file.
+
+_Returns_
+
+A reference to the Phi\Request object.
+
+_Example Usages_
+
 ```php
 $phiRequestObjectRef = $phi->loadRoutes( "../etc/routes.ini" );
+
+$phi->loadRoutes( "../etc/routes.ini" )->run();
 ```
 
 ---
@@ -119,23 +170,43 @@ Attempting to execute `Phi::run` before any routes have been loaded will result 
 
 `Phi::run` will attempt to follow the request URI to one of the defined route endpoints, saving URI parameters along the way. Phi then calls that endpoint's handler, passing an array of URI parameters as the first argument, and the request input entity as the second argument if one exists.
 
-`Phi::run` can also be used in testing by passing optional "mock" URI, method, and request input entity parameters. If a mock URI is provided without specifying a method, `GET` is assumed.
+`Phi::run` can also be used in testing by passing optional "mock" URI, method, and request input parameters.
 
 _Signature_
+
 ```php
 bool run ([ string $uri [, string $method [, mixed $input ]]])
 ```
 
+_Parameters_
+
+`$uri`
+
+A mock request URI to run for testing.
+
+`$method`
+
+The mock request method (i.e. "GET", "POST", "PUT", "DELETE", "PATCH"). If a mock URI is provided without specifying a method, `GET` is assumed.
+
+`$input`
+
+The mock request input parameters, in associative array form.
+
+_Returns_
+
+True if the request URI/method combination was found in the defined route handlers.
+
 _Example Usages_
+
 ```php
 # Typical usage.
 $phi->run();
 
 # Check if route was found and executed.
 if ( $phi->run() ) {
-  echo "Executed request for ", $phi->request->uri(), PHP_EOL;
+  $phi->log( "Executed request for " . $phi->request->method() . " " . $phi->request->uri() );
 } else {
-  echo "No route found for ", $phi->request->uri(), PHP_EOL;
+  $phi->log( "No route found for " . $phi->request->method() . " " . $phi->request->uri() );
 }
 
 # Mock a request for testing.
@@ -152,7 +223,7 @@ Converts a relative path to the absolute path to a file, regardless of where the
 
 _Signature_
 ```php
-bool pathTo ( string $relativeFileName )
+string pathTo ( string $relativeFileName )
 ```
 
 _Example Usage_
@@ -173,6 +244,12 @@ _Signature_
 null log ( string $text )
 ```
 
+_Parameter_
+
+`$text`
+
+The text to add to the debug log.
+
 _Example Usage_
 ```php
 $phi->log( "At step B the value is $value" );
@@ -188,6 +265,12 @@ _Signature_
 ```php
 null log_json ( mixed $thing )
 ```
+
+_Parameter_
+
+`$thing`
+
+A string, array, or Object implementing the JsonSerializable interface.
 
 _Example Usage_
 ```php
