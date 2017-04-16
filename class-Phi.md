@@ -310,6 +310,7 @@ $copy[0]["b"] = "berries";
 
 ### Phi::all_set
 
+Checks and array to see that all the specified keys exist and are not empty.
 Handy for quickly making sure all the URI parameters you need are provided.
 
 _Signature_
