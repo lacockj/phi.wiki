@@ -16,6 +16,7 @@
   * [all_set](#phiall_set)
   * [log](#philog)
   * [log_json](#philog_json)
+  * [fetch](#phifetch)
 * [Notes and References](#notes-and-references)
 
 ## Properties
@@ -241,13 +242,21 @@ $absolutePathFilename = $phi->pathTo( $relativePathFilename );
 ### Phi::strpop
 
 Pulls a portion of a string off of the full string up to a specified delimiter,
-returns the portion before the delimiter, and removes it from the original.
+returns the portion before the delimiter, **and removes it from the original**.
 Handy for processing request headers. The default separator is a space " " character.
 
 _Signature_
 ```php
 string strpop ( string $str[, string $sep=" " ] )
 ```
+
+| Parameter | Description |
+| --------- | ----------- |
+| $str      | The string to split. |
+
+| Returns | Description |
+| ------- | ----------- |
+| {string} | The portion of the string before the first occurrence of the delimiter, or the whole string if the delimiter is not found. |
 
 _Example Usage_
 ```php
@@ -279,6 +288,14 @@ _Signature_
 array array_copy ( array $original )
 ```
 
+| Parameter | Description |
+| --------- | ----------- |
+| $original | The array to copy. |
+
+| Returns | Description |
+| ------- | ----------- |
+| {array} | An independent copy of the original array. |
+
 _Example Usage_
 ```php
 $referencedArray = array( "a" => "apple", "b" => "banana" );
@@ -294,14 +311,22 @@ $copy[0]["b"] = "berries";
 ### Phi::all_set
 
 Handy for quickly making sure all the URI parameters you need are provided.
-Returns `true` if all the specified keys exist within an array and are not empty.
-Returns `false` if any key is missing or the value is empty.
-Returns `null` if the first parameter is not an array.
 
 _Signature_
 ```php
 mixed pathTo ( array $subject[, string $key1[, string $key2[ , ... ] ] ] )
 ```
+
+| Parameter | Description |
+| --------- | ----------- |
+| $subject  | The array to check. |
+| $key      | A key to verify.    |
+
+| Returns | Description |
+| ------- | ----------- |
+| true    | All the specified keys exist within the subject array and are not empty. |
+| false   | One or more keys are missing or their value is empty.                    |
+| null    | The first parameter is not an array.                                     |
 
 _Example Usage_
 ```php
@@ -321,11 +346,9 @@ _Signature_
 null log ( string $text )
 ```
 
-_Parameter_
-
-`$text`
-
-The text to add to the debug log.
+| Parameter | Description |
+| --------- | ----------- |
+| $text     | The text to add to the debug log. |
 
 _Example Usage_
 ```php
@@ -343,11 +366,9 @@ _Signature_
 null log_json ( mixed $thing )
 ```
 
-_Parameter_
-
-`$thing`
-
-A string, array, or Object implementing the JsonSerializable interface.
+| Parameter | Description |
+| --------- | ----------- |
+| $thing    | A string, array, or Object implementing the JsonSerializable interface. |
 
 _Example Usage_
 ```php
@@ -356,6 +377,39 @@ $foo = array(
   "beta"  => "abc"
 );
 $phi->log_json( $foo );
+```
+
+---
+
+### Phi::fetch
+
+Fetch the contents of a resource by its URL.
+Handy for interacting with third-party API.
+
+_Signature_
+```php
+mixed fetch ( string $url[, array $headers] )
+```
+
+| Parameter | Description |
+| --------- | ----------- |
+| $url      | The URL of the resource to fetch, including protocol, host domain, path, file, etc. |
+| $headers  | Optional. An associative array of headers to add to the request.                    |
+
+| Returns | Description |
+| ------- | ----------- |
+| {string} | The response body.                                              |
+| false    | Unable to use cURL or file_get_contents to access the resource. |
+
+_Example Usage_
+```php
+$dataString = $phi->fetch( 'http://www.example.com/data.json?foo=bar', array(
+  "Authorization"  => "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==",
+  "X-Access-Token" => "0123456789ABCDEF"
+) );
+
+# If fetching JSON, you will need to decode it.
+$data = json_decode( $dataString, true );
 ```
 
 ---
