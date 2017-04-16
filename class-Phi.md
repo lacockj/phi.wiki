@@ -11,6 +11,9 @@
   * [run](#phirun)
   * [lastError](#philasterror)
   * [pathTo](#phipathto)
+  * [strpop](#phistrpop)
+  * [array_copy](#phiarray_copy)
+  * [all_set](#phiall_set)
   * [log](#philog)
   * [log_json](#philog_json)
 * [Notes and References](#notes-and-references)
@@ -231,6 +234,71 @@ _Example Usage_
 $relativePathFilename = "../etc/alt-db.ini";
 $absolutePathFilename = $phi->pathTo( $relativePathFilename );
 # "/home/myusername/etc/alt-db.ini"
+```
+
+---
+
+### Phi::strpop
+
+Pulls a portion of a string off of the full string up to a specified delimiter,
+returns the portion before the delimiter, and removes it from the original.
+Handy for processing request headers. The default separator is a space " " character.
+
+_Signature_
+```php
+string strpop ( string $str[, string $sep=" " ] )
+```
+
+_Example Usage_
+```php
+$authorization = $phi->request->headers('Authorization');
+# $authorization === "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
+
+$authScheme = $phi->strpop( $authorization );
+# $authScheme === "Basic"
+# $authorization === "QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
+```
+
+---
+
+### Phi::array_copy
+
+Creates a deep copy of an array such that it is safe to modify the contents of either array without affecting the other.
+
+_Signature_
+```php
+array array_copy ( array $original )
+```
+
+_Example Usage_
+```php
+$referencedArray = array( 1, 2 );
+$original = array( $referencedArray );
+$copy = $phi->array_copy( $original );
+$copy[0] = array( "a", "b" );
+# $original is still array( array( 1, 2 ) );
+# $copy is now array( array( "a", "b" ) );
+```
+
+---
+
+### Phi::all_set
+
+Handy for quickly making sure all the URI parameters you need are provided.
+Returns `true` if all the specified keys exist within an array and are not empty.
+Returns `false` if any key is missing or the value is empty.
+Returns `null` if the first parameter is not an array.
+
+_Signature_
+```php
+mixed pathTo ( array $subject[, string $key1[, string $key2[ , ... ] ] ] )
+```
+
+_Example Usage_
+```php
+if ( ! $phi->all_set( $uriParams, 'user_id', 'record_id', 'format' ) ) {
+  $phi->response->no_content( 400, "Missing Request Parameters" );
+}
 ```
 
 ---
