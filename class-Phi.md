@@ -257,6 +257,15 @@ $authorization = $phi->request->headers('Authorization');
 $authScheme = $phi->strpop( $authorization );
 # $authScheme === "Basic"
 # $authorization === "QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
+
+$credentials = base64_decode( $authorization );
+# $credentials === "Aladdin:open sesame"
+
+$username = $phi->strpop( $credentials, ":" );
+$pass = $credentials;
+# $username === "Aladdin"
+# $pass === "open sesame"
+
 ```
 
 ---
@@ -272,12 +281,12 @@ array array_copy ( array $original )
 
 _Example Usage_
 ```php
-$referencedArray = array( 1, 2 );
-$original = array( $referencedArray );
+$referencedArray = array( "a" => "apple", "b" => "banana" );
+$original = array( &$referencedArray );
 $copy = $phi->array_copy( $original );
-$copy[0] = array( "a", "b" );
-# $original is still array( array( 1, 2 ) );
-# $copy is now array( array( "a", "b" ) );
+$copy[0]["b"] = "berries";
+# $original is still:  array( array( "a" => "apple", "b" => "banana" ) )
+# $copy is now:        array( array( "a" => "apple", "b" => "berries" ) )
 ```
 
 ---
